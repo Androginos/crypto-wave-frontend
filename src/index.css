@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Zorunlu tipografi — Plus Jakarta Sans (UI) + JetBrains Mono (sayılar) ── */
+@layer base {
+  html, body, #root {
+    height: 100%;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color: theme('colors.text.primary');
+    background-color: #09090B;
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4, h5, h6, button, span:not(.font-mono):not(.mono):not(.stat-value) {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+  }
+
+  p, label, a, li, td:not(.font-mono), th:not(.font-mono) {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+  }
+
+  ::selection {
+    background: rgba(245, 158, 11, 0.25);
+    color: #FAFAFA;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #09090B; }
+  ::-webkit-scrollbar-thumb {
+    background: #27272A;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+}
+
+@layer components {
+  .panel {
+    @apply bg-[#18181B] border border-[#27272A] rounded-xl;
+  }
+  .panel-hover {
+    @apply hover:bg-[#27272A] transition-colors;
+  }
+
+  .pill {
+    @apply inline-flex items-center justify-center gap-1.5 px-2.5 h-7 text-[11px]
+           font-semibold rounded-lg whitespace-nowrap leading-none
+           border border-[#27272A] bg-[#1F1F23] text-text-secondary
+           hover:text-text-primary hover:bg-[#27272A] transition-colors;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+  }
+  .pill-static {
+    @apply pill cursor-default bg-[#18181B];
+  }
+  .pill-static:hover {
+    background: #18181B;
+    color: theme('colors.text.secondary');
+  }
+  .pill-active {
+    @apply bg-amber-500/10 border-amber-500/35 text-amber-400
+           shadow-[0_0_0_1px_rgba(245,158,11,0.2)];
+  }
+
+  .tag-buy {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold rounded-md
+           bg-[#022C22] text-[#4ADE80] border border-[#4ADE80]/25 tabular-nums;
+    font-family: 'JetBrains Mono', monospace !important;
+  }
+  .tag-sell {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold rounded-md
+           bg-[#7F1D1D]/30 text-[#A1A1AA] border border-[#7F1D1D]/50 tabular-nums;
+    font-family: 'JetBrains Mono', monospace !important;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fadeIn {
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .animate-modalIn {
+    animation: modalIn 0.22s ease-out;
+  }
+
+  .stat-card {
+    @apply panel p-4 flex flex-col gap-1;
+  }
+  .stat-label {
+    @apply text-[11px] uppercase tracking-wider text-text-muted font-semibold;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+  }
+  .stat-value {
+    @apply text-2xl font-bold text-text-primary tabular-nums;
+    font-family: 'JetBrains Mono', monospace !important;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Tailwind utility sınıflarını da zorla — en yüksek öncelik */
+@layer utilities {
+  .font-sans {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+  }
+  .font-mono,
+  .font-mono *,
+  .mono,
+  .mono *,
+  .stat-value,
+  .stat-value * {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-variant-numeric: tabular-nums;
+  }
+}
