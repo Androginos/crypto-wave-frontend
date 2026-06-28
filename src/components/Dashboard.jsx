@@ -15,6 +15,36 @@ import { playCrossoverPing, playCriticalAlert } from '../utils/audioAlerts.js'
 const BACKEND_URL =
   import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000'
 
+const FETCH_TIMEOUT_MS = 90_000
+const FETCH_MAX_RETRIES = 3
+
+/** HF cold-start: Space uyanana kadar birkaç deneme + uzun timeout. */
+async function backendFetch(path, attempt = 1) {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS)
+  try {
+    const res = await fetch(`${BACKEND_URL}${path}`, { signal: ctrl.signal })
+    if (!res.ok && res.status >= 500 && attempt < FETCH_MAX_RETRIES) {
+      await new Promise((r) => setTimeout(r, 2500 * attempt))
+      return backendFetch(path, attempt + 1)
+    }
+    return res
+  } catch (err) {
+    if (attempt < FETCH_MAX_RETRIES) {
+      await new Promise((r) => setTimeout(r, 2500 * attempt))
+      return backendFetch(path, attempt + 1)
+    }
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error(
+        `Backend yanıt vermedi (${FETCH_TIMEOUT_MS / 1000}s). HF Space uyanıyor olabilir — birkaç saniye sonra tekrar deneyin.`,
+      )
+    }
+    throw err
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 const DEFAULT_PERIODS = ['5m', '15m', '30m', '1h', '2h', '4h', '8h', '1d', '1w']
 
 const TABS = [
@@ -108,13 +138,12 @@ export default function Dashboard() {
 
   const fetchAll = useCallback(async () => {
     try {
-      const url = `${BACKEND_URL}/signals?min_score=0&limit=1000`
       const [sumRes, grpRes, hlRes, alphaRes, weeklyRes] = await Promise.all([
-        fetch(url),
-        fetch(`${BACKEND_URL}/groups`),
-        fetch(`${BACKEND_URL}/health`),
-        fetch(`${BACKEND_URL}/alpha-history`),
-        fetch(`${BACKEND_URL}/weekly-performance`),
+        backendFetch('/signals?min_score=0&limit=1000'),
+        backendFetch('/groups'),
+        backendFetch('/health'),
+        backendFetch('/alpha-history'),
+        backendFetch('/weekly-performance'),
       ])
       if (!sumRes.ok) throw new Error(`/signals HTTP ${sumRes.status}`)
       if (!grpRes.ok) throw new Error(`/groups HTTP ${grpRes.status}`)
