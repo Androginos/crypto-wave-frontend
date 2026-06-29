@@ -76,7 +76,7 @@ function StatusDot({ status }) {
   )
 }
 
-export default function Dashboard() {
+export default function Dashboard({ authUser, onLogout }) {
   const [activeTab, setActiveTab] = useState('confluence')
   const [mcapGroups, setMcapGroups] = useState([])
   const [minVolume24h, setMinVolume24h] = useState(0)
@@ -366,6 +366,17 @@ export default function Dashboard() {
             </span>
             <span className="hidden sm:inline">{soundOn ? 'Ses' : 'Sessiz'}</span>
           </button>
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="pill"
+              title={authUser ? `${authUser} — çıkış yap` : 'Çıkış yap'}
+            >
+              <span className="text-[13px] leading-none">⎋</span>
+              <span className="hidden sm:inline">Çıkış</span>
+            </button>
+          )}
         </div>
       </header>
 
